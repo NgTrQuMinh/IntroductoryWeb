@@ -66,7 +66,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── config/         # env.js, db.js
 │       ├── controller/
 │       ├── middleware/     # notFound, errorHandler
-│       ├── model/          # User, Category, Item, Settings
+│       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
 │       ├── routes/         # index.js, health.routes.js
 │       ├── services/       # (Phase 3)
 │       ├── utils/

@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
+const { TIME_RE, isEmail } = require('../utils/validators');
 
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DAY_LABEL = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 
 /** Một dòng giờ mở cửa. day: 1 = Thứ 2 … 7 = Chủ nhật. */
@@ -98,7 +97,7 @@ const settingsSchema = new mongoose.Schema(
       trim: true,
       maxlength: [254, 'Email tối đa 254 ký tự'],
       validate: {
-        validator: (value) => !value || EMAIL_RE.test(value),
+        validator: isEmail,
         message: 'Email không hợp lệ',
       },
     },
