@@ -1,0 +1,170 @@
+/* Giá trị màu tạm lấy từ docs/Thiết kế/design-tokens.css.
+   Phase 4 sẽ thay bằng Tailwind + tokens đầy đủ. */
+
+:root {
+  --brand-600: #7a4e2d;
+  --brand-700: #5e3b22;
+  --brand-50: #faf5ef;
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --neutral-200: #e6e2db;
+  --neutral-500: #6f675c;
+  --neutral-700: #423b33;
+  --neutral-800: #2b2621;
+  --success: #2f7d4f;
+  --warning: #b7791f;
+  --danger: #b3261e;
+
+  --font-heading: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--neutral-700);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.625;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.hero {
+  padding: 8px 0 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand-600);
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--neutral-800);
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--neutral-800);
+}
+
+.lede {
+  margin: 0;
+  color: var(--neutral-500);
+}
+
+code {
+  background: var(--brand-50);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--neutral-200);
+  border-radius: 12px;
+  padding: 20px 16px;
+}
+
+.facts {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.facts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--neutral-200);
+  font-size: 14px;
+}
+
+.facts li:last-child {
+  border-bottom: 0;
+}
+
+.facts span {
+  color: var(--neutral-500);
+}
+
+.facts strong {
+  font-weight: 600;
+  text-align: right;
+}
+
+.ok {
+  color: var(--success);
+}
+
+.warn {
+  color: var(--warning);
+}
+
+.muted {
+  color: var(--neutral-500);
+}
+
+.error {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fdecea;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--brand-600);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--brand-700);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+}
+
+.foot {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--neutral-500);
+}

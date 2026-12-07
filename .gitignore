@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+.vite/
+
+# Biến môi trường — KHÔNG commit giá trị thật
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test / coverage
+coverage/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.history/
+.DS_Store
+Thumbs.db
+*.swp
+
+# File tạm của Office (Excel/Word đang mở)
+~$*
+
+# Ảnh upload (Phase 5)
+Server/public/uploads/
+Server/uploads/
+
+# Tài nguyên nặng của khách — giữ ngoài repo, xem docs/Khảo sát/0.4_Tai_nguyen/00_README.md
+docs/Khảo sát/0.4_Tai_nguyen/01_Logo/*
+!docs/Khảo sát/0.4_Tai_nguyen/01_Logo/.gitkeep
+docs/Khảo sát/0.4_Tai_nguyen/02_Anh/**
+!docs/Khảo sát/0.4_Tai_nguyen/02_Anh/**/.gitkeep
+docs/Khảo sát/0.4_Tai_nguyen/04_Phap_ly/*
+!docs/Khảo sát/0.4_Tai_nguyen/04_Phap_ly/.gitkeep
+docs/Khảo sát/0.4_Tai_nguyen/05_Hop_dong/*
+!docs/Khảo sát/0.4_Tai_nguyen/05_Hop_dong/.gitkeep

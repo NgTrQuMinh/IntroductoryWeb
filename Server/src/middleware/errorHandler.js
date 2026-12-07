@@ -1,0 +1,20 @@
+/**
+ * Xử lý lỗi tập trung. Phải giữ đủ 4 tham số để Express nhận diện error handler.
+ * Không trả stack trace ra ngoài ở môi trường production.
+ */
+module.exports = function errorHandler(err, req, res, _next) {
+  const status = err.status || err.statusCode || 500;
+
+  if (status >= 500) {
+    console.error('[error]', err);
+  }
+
+  res.status(status).json({
+    success: false,
+    error: {
+      code: err.code || (status >= 500 ? 'INTERNAL' : 'ERROR'),
+      message:
+        status >= 500 ? 'Đã có lỗi xảy ra, vui lòng thử lại sau.' : err.message || 'Yêu cầu lỗi.',
+    },
+  });
+};
