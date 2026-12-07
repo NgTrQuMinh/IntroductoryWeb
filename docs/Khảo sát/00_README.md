@@ -26,9 +26,21 @@ Nơi lưu toàn bộ hồ sơ khảo sát và chốt phạm vi trước khi code
                                               0.4 Thu tài nguyên (hạn 18/12)
                                                         ↓
                                               1.1 Thiết kế (sitemap, màu, font)
+                                                        ↓
+                                              1.2 Wireframe  →  1.3 Khách duyệt
+                                                        ↓
+                                              2.1 Cấu hình repo  →  2.2 Khung client + server
 ```
 
 Chưa nhận cọc thì **không bắt đầu code**; chưa đủ tài nguyên bắt buộc (logo, 10 ảnh món, bảng menu, thông tin cơ sở) thì **không hẹn ngày duyệt thiết kế**.
+
+## Hồ sơ các giai đoạn khác
+
+| Giai đoạn | Thư mục | Nội dung |
+|---|---|---|
+| 0 | `docs/Khảo sát/` | Khảo sát, phạm vi, báo giá – hợp đồng, tài nguyên khách |
+| 1 | `docs/Thiết kế/` | Sitemap, bảng màu, font, wireframe mobile, biên bản duyệt |
+| 2 | `docs/Khởi tạo/` | Cấu hình repo (ESLint/Prettier/husky), khung Vite + Express, `/api/health` |
 
 ## Liên kết tài liệu gốc
 

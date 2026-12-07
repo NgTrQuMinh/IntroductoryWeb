@@ -3,7 +3,7 @@
 **Mã việc:** WBS 2.1 + 2.2
 **Ngày thực hiện:** 07/12/2026
 **Môi trường:** Windows 11 · Node 24.18.0 · npm 12.0.2
-**Trạng thái:** ✅ Hoàn thành — chờ commit
+**Trạng thái:** ✅ Hoàn thành — đã commit `3e4a4b2` (nhánh `main`)
 
 ---
 
@@ -20,6 +20,7 @@
 | Prettier | `.prettierrc.json`, `.prettierignore` | `singleQuote`, `printWidth 100`, `trailingComma all`, `endOfLine lf`; bỏ qua `docs/`, `dist`, `package-lock.json` |
 | Kiểm tra trước commit | `.husky/pre-commit` + `lint-staged` | `npx lint-staged`: `*.js/jsx` → `eslint --fix` + `prettier`; `*.css/json/md/html` → `prettier` |
 | Quản lý đa gói | `package.json` (root) | npm workspaces `Client`, `Server`; script `dev`, `build`, `lint`, `format` |
+| Chuẩn hoá xuống dòng | `.gitattributes` | `* text=auto eol=lf`; shell/husky bắt buộc LF (tránh hook hỏng trên macOS/Linux); ảnh & tệp nhị phân khai báo `binary` |
 
 ### 2.1.2. Lệnh đã chạy
 
@@ -34,8 +35,15 @@ npx husky init
 
 ```text
 npm run lint   → 0 error, 0 warning
-npx prettier --check Client/src/**/*.{js,jsx,css} Server/src/**/*.js
-               → All matched files use Prettier code style
+npm run format:check
+               → All matched files use Prettier code style!
+
+# Kiểm tra hook thật: cố tình commit 1 file có lỗi no-undef
+git commit -m "probe: kiem tra pre-commit"
+  ✖ eslint --fix:
+    Client/src/__probe.js  1:22  error  'bienKhongTonTai' is not defined  no-undef
+  husky - pre-commit script failed (code 1)
+→ Commit bị chặn đúng như mong đợi; đã xoá file thử và commit lại sạch.
 ```
 
 > Lưu ý: rule mới `react-hooks/set-state-in-effect` (ESLint 10) đã bắt lỗi gọi `setState` trực tiếp trong `useEffect` ở `App.jsx`. Đã sửa bằng cách chuyển sang `useEffect` fetch + state do promise cập nhật, nút "Kiểm tra lại" tăng `attempt` (setState trong event handler).
@@ -154,7 +162,7 @@ Xem ghi chú ở mục 1.3.
 - [x] `.env.example` có đủ 6 biến, không chứa giá trị thật
 - [x] ESLint chạy được cho cả client và server, 0 lỗi
 - [x] Prettier kiểm tra pass
-- [x] Husky pre-commit gọi `lint-staged` (kiểm tra ở commit này)
+- [x] Husky pre-commit chặn commit có lỗi lint (đã thử bằng file `__probe.js`)
 - [x] Client Vite chạy ở 5173, build production thành công
 - [x] Server Express chạy ở 5000, có helmet/cors/morgan
 - [x] Kết nối MongoDB Atlas thành công (`db: "connected"`)
