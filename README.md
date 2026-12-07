@@ -41,6 +41,7 @@ npm run dev:client # chỉ chạy web
 ```bash
 npm run lint         # ESLint (client + server)
 npm run lint:fix
+npm test             # test server (node:test), không cần CSDL
 npm run format       # Prettier ghi đè
 npm run format:check # Prettier chỉ kiểm tra
 npm run build        # build client ra Client/dist
@@ -65,7 +66,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       ├── config/         # env.js, db.js
 │       ├── controller/
 │       ├── middleware/     # notFound, errorHandler
-│       ├── model/          # (Phase 3)
+│       ├── model/          # User, Category, Item, Settings
 │       ├── routes/         # index.js, health.routes.js
 │       ├── services/       # (Phase 3)
 │       ├── utils/

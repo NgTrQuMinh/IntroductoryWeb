@@ -1,0 +1,27 @@
+# Thư mục Backend — Hồ sơ Phase 3 (WBS 3.x)
+
+Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng với một việc trong sheet WBS.
+
+## Danh mục tệp
+
+| Tệp | Việc WBS | Nội dung | Trạng thái |
+|---|---|---|---|
+| `3.1_Models.md` | 3.1 | 4 model `users`, `categories`, `items`, `settings` + slugify + 16 test | ✅ v1.0 |
+
+## Trạng thái Phase 3
+
+```
+3.1 Model users/categories/items/settings   ✅ xong
+3.2 Model messages/gallery                  ⬜ tiếp theo
+3.3 API items + categories + validate zod   ⬜
+3.4 Đăng nhập admin (JWT) + middleware      ⬜
+3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ⬜
+3.6 Script tạo tài khoản admin              ⬜
+```
+
+## Quy ước
+
+- Tên tệp model: `<số ít>.model.js`; import qua `require('../model')`.
+- Mọi thông báo lỗi validation viết bằng tiếng Việt, hiển thị được cho chủ quán.
+- Test đặt trong `Server/test/`, chạy `npm test` (không cần CSDL).
+- Sai lệch so với `docs/Khảo sát/0.2_Ban_mo_ta_chuc_nang.md` phải ghi rõ lý do trong tài liệu của việc đó.
