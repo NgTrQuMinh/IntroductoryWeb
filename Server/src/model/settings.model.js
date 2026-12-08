@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 const { TIME_RE, isEmail } = require('../utils/validators');
 
 const DAY_LABEL = ['', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
@@ -127,7 +128,7 @@ const settingsSchema = new mongoose.Schema(
       maxlength: [500, 'Đường dẫn logo tối đa 500 ký tự'],
     },
   },
-  { timestamps: true, versionKey: false },
+  { timestamps: true, versionKey: false, toJSON: baseToJSON },
 );
 
 /** Lấy document cấu hình; tự tạo bản ghi mặc định nếu chưa có. */

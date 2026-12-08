@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 const { EMAIL_RE } = require('../utils/validators');
 
 const PASSWORD_MIN = 8;
@@ -46,7 +47,9 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
     versionKey: false,
     toJSON: {
-      transform(_doc, ret) {
+      virtuals: true,
+      transform(doc, ret) {
+        baseToJSON.transform(doc, ret);
         delete ret.passwordHash;
         delete ret.loginAttempts;
         delete ret.lockedUntil;

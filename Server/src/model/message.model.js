@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 const { isEmail, isPhoneNumber } = require('../utils/validators');
 
 /**
@@ -50,7 +51,9 @@ const messageSchema = new mongoose.Schema(
     timestamps: true,
     versionKey: false,
     toJSON: {
-      transform(_doc, ret) {
+      virtuals: true,
+      transform(doc, ret) {
+        baseToJSON.transform(doc, ret);
         delete ret.ipHash;
         delete ret.userAgent;
         return ret;

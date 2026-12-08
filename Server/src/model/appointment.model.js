@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 const { TIME_RE, isPhoneNumber } = require('../utils/validators');
 
 /**
@@ -49,7 +50,7 @@ const appointmentSchema = new mongoose.Schema(
     },
     note: { type: String, default: '', trim: true, maxlength: [500, 'Ghi chú tối đa 500 ký tự'] },
   },
-  { timestamps: true, versionKey: false },
+  { timestamps: true, versionKey: false, toJSON: baseToJSON },
 );
 
 // Admin lọc lịch theo trạng thái, sắp theo ngày
