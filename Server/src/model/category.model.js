@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 const { slugify, MAX_LENGTH } = require('../utils/slugify');
 
 /** Nhóm món (Cà phê, Trà, Bánh...). */
@@ -20,7 +21,7 @@ const categorySchema = new mongoose.Schema(
     order: { type: Number, default: 0, min: [0, 'Thứ tự không được âm'] },
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true, versionKey: false },
+  { timestamps: true, versionKey: false, toJSON: baseToJSON },
 );
 
 // Sinh slug từ tên nếu client không gửi lên

@@ -64,13 +64,13 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── public/             # file tĩnh (favicon, robots.txt, ảnh upload sau này)
 │   └── src/
 │       ├── config/         # env.js, db.js
-│       ├── controller/
-│       ├── middleware/     # notFound, errorHandler
+│       ├── controller/     # health, item, category
+│       ├── middleware/     # notFound, errorHandler, validate (zod)
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
-│       ├── routes/         # index.js, health.routes.js
-│       ├── services/       # (Phase 3)
-│       ├── utils/
-│       ├── validation/     # (Phase 3 — zod)
+│       ├── routes/         # health, item, category
+│       ├── services/       # item.service.js, category.service.js
+│       ├── utils/          # ApiError, slugify, validators
+│       ├── validation/     # schema zod cho item/category
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
 ├── docs/                   # hồ sơ dự án theo từng phase WBS
@@ -81,16 +81,27 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 ## API hiện có
 
-| Method | Đường dẫn           | Mô tả                              | Kết quả   |
-| ------ | ------------------- | ---------------------------------- | --------- |
-| GET    | `/api`              | Thông tin API + danh sách endpoint | 200       |
-| GET    | `/api/health`       | Trạng thái server + DB             | 200       |
-| GET    | `/api/health/ready` | Readiness: DB đã sẵn sàng chưa     | 200 / 503 |
+| Method | Đường dẫn             | Mô tả                                    | Kết quả   |
+| ------ | --------------------- | ---------------------------------------- | --------- |
+| GET    | `/api`                | Thông tin API + danh sách endpoint       | 200       |
+| GET    | `/api/health`         | Trạng thái server + DB                   | 200       |
+| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa           | 200 / 503 |
+| GET    | `/api/categories`     | Nhóm món đang hiển thị                   | 200       |
+| POST   | `/api/categories`     | Thêm nhóm (chưa gắn xác thực — 3.4)      | 201       |
+| PUT    | `/api/categories/:id` | Sửa nhóm                                 | 200       |
+| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) | 200       |
+| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang   | 200       |
+| GET    | `/api/items/:slug`    | Chi tiết món theo slug                   | 200       |
+| POST   | `/api/items`          | Thêm món                                 | 201       |
+| PUT    | `/api/items/:id`      | Sửa món                                  | 200       |
+| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm)                         | 200       |
+
+Bộ lọc `GET /api/items`: `?category=<id-hoặc-slug>&q=<từ khoá>&page=1&limit=20&includeInactive=true`.
 
 Mọi lỗi trả về cùng một định dạng:
 
 ```json
-{ "success": false, "error": { "code": "NOT_FOUND", "message": "..." } }
+{ "success": false, "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [] } }
 ```
 
 ## Lỗi thường gặp

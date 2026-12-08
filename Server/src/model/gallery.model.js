@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 
 /** Ảnh thư viện (F09 — P2). Chỉ quản lý metadata; file nằm ở /uploads. */
 const gallerySchema = new mongoose.Schema(
@@ -18,7 +19,7 @@ const gallerySchema = new mongoose.Schema(
     order: { type: Number, default: 0, min: [0, 'Thứ tự không được âm'] },
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true, versionKey: false, collection: 'gallery' },
+  { timestamps: true, versionKey: false, collection: 'gallery', toJSON: baseToJSON },
 );
 
 // Trang thư viện công khai: ảnh đang hiện, đúng thứ tự

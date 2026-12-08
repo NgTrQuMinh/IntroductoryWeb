@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const baseToJSON = require('./toJSON');
 const { slugify, MAX_LENGTH } = require('../utils/slugify');
 
 /** Món trong menu. Giá lưu số nguyên đồng (25.000), không dùng số thực. */
@@ -53,7 +54,7 @@ const itemSchema = new mongoose.Schema(
     // Xoá mềm: chỉ ẩn khỏi website, không xoá khỏi CSDL (0.2 mục 6.3 - DELETE /items/:id)
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true, versionKey: false },
+  { timestamps: true, versionKey: false, toJSON: baseToJSON },
 );
 
 itemSchema.pre('validate', function fillSlug() {
