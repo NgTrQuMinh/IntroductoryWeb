@@ -44,6 +44,21 @@ npm run dev:client # chỉ chạy web
 - Web: <http://localhost:5173>
 - API: <http://localhost:5000/api/health>
 
+## Tạo tài khoản admin
+
+Chạy một lần sau khi đã cấu hình `MONGODB_URI`:
+
+```bash
+npm run create-admin -- --email admin@nhago.vn --name "Chủ quán"
+```
+
+Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật khẩu được băm bcrypt 12 vòng trước khi lưu (không lưu thô).
+
+- Thêm admin khác: chạy lại với email khác.
+- Không muốn nhập tay: đặt `ADMIN_PASSWORD` trong môi trường (dùng cho CI).
+- `--password` chỉ nên dùng khi thử nhanh — mật khẩu sẽ nằm trong lịch sử shell.
+- Xem đầy đủ: `npm run create-admin -- --help` hoặc `docs/Backend/3.6_Script_Admin.md`.
+
 ## Kiểm tra chất lượng
 
 ```bash
@@ -70,6 +85,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │       └── index.css
 ├── Server/                 # Express + Mongoose
 │   ├── public/             # file tĩnh (favicon, robots.txt, ảnh upload sau này)
+│   ├── scripts/            # create-admin.js (CLI tạo tài khoản admin)
 │   └── src/
 │       ├── config/         # env.js, db.js
 │       ├── controller/     # health, auth, item, category
