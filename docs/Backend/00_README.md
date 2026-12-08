@@ -11,6 +11,7 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `3.3_API_Items_Categories.md` | 3.3 | 9 endpoint items/categories, zod, phân trang, xoá mềm, `id` thay `_id` + 14 test | ✅ v1.0 |
 | `3.4_Dang_nhap_JWT.md` | 3.4 | 3 endpoint auth, JWT 7 ngày, khoá sau 5 lần sai, thu hồi token khi đổi mật khẩu + 43 test | ✅ v1.0 |
 | `3.5_Bao_mat.md` | 3.5 | helmet, CORS, rate limit, hpp, xử lý lỗi chung, request id + 19 test | ✅ v1.0 |
+| `3.6_Script_Admin.md` | 3.6 | CLI tạo admin, mật khẩu hỏi ẩn + bcrypt, chặn email trùng + 10 test | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
@@ -20,8 +21,10 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 3.3 API items + categories + validate zod   ✅ xong
 3.4 Đăng nhập admin (JWT) + middleware      ✅ xong (API quản trị đã chặn 401)
 3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ✅ xong (105 test, smoke 28/28)
-3.6 Script tạo tài khoản admin              ⬜ tiếp theo
+3.6 Script tạo tài khoản admin              ✅ xong (115 test)
 ```
+
+**Phase 3 hoàn tất** — backend sẵn sàng cho Phase 4 (giao diện web công khai).
 
 ## Quy ước
 
