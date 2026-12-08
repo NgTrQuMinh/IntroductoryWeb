@@ -1,23 +1,99 @@
+const env = require('../config/env');
+
 /**
- * Xử lý lỗi tập trung. Phải giữ đủ 4 tham số để Express nhận diện error handler.
- * Không trả stack trace hay chi tiết lỗi hệ thống ra ngoài ở môi trường production.
+ * Chuyển lỗi của thư viện (body-parser, Mongoose) về lỗi 4xx có mã rõ ràng.
+ * Trả null nếu đây là lỗi khác (giữ nguyên status/message gốc).
  */
-module.exports = function errorHandler(err, req, res, _next) {
-  const status = err.status || err.statusCode || 500;
+function describeKnownError(err) {
+  // JSON gửi lên sai cú pháp
+  if (err.type === 'entity.parse.failed') {
+    return { status: 400, code: 'INVALID_JSON', message: 'Nội dung JSON không hợp lệ' };
+  }
+
+  // Body vượt giới hạn 100KB
+  if (err.type === 'entity.too.large') {
+    return {
+      status: 413,
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Dữ liệu gửi lên quá lớn (tối đa 100KB)',
+    };
+  }
+
+  // :id không phải ObjectId (trường hợp service quên kiểm tra)
+  if (err.name === 'CastError') {
+    return { status: 400, code: 'INVALID_ID', message: 'ID không hợp lệ' };
+  }
+
+  // Model.validate() thất bại (vd: dữ liệu cũ hoặc cập nhật trực tiếp trong service)
+  if (err.name === 'ValidationError' && err.errors) {
+    return {
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Dữ liệu không hợp lệ',
+      details: Object.values(err.errors).map((item) => ({
+        field: item.path,
+        message: item.message,
+      })),
+    };
+  }
+
+  // Trùng khoá unique (email, slug...)
+  if (err.code === 11000) {
+    const field = err.keyValue ? Object.keys(err.keyValue)[0] : null;
+    return {
+      status: 409,
+      code: 'CONFLICT',
+      message: field ? `Giá trị "${field}" đã tồn tại` : 'Dữ liệu đã tồn tại (trùng khoá)',
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Xử lý lỗi tập trung cho toàn bộ API.
+ * - 4xx: trả thông báo tiếng Việt + `details` nếu có, ghi log một dòng ngắn.
+ * - 5xx: ghi log đầy đủ kèm mã yêu cầu, KHÔNG trả stack/chi tiết nội bộ ra ngoài.
+ */
+module.exports = function errorHandler(err, req, res, next) {
+  // Nếu header đã gửi (vd: lỗi khi đang stream) thì để Express đóng kết nối.
+  if (res.headersSent) return next(err);
+
+  let status = Number(err.status || err.statusCode) || 500;
+  if (status < 400 || status > 599) status = 500;
+
+  let code = typeof err.code === 'string' ? err.code : null;
+  let message = err.message;
+  let details = err.details;
+
+  const known = describeKnownError(err);
+  if (known) {
+    status = known.status;
+    code = known.code;
+    message = known.message;
+    details = known.details || details;
+  }
+
+  const logId = req.id || '-';
+  const where = `${req.method} ${req.originalUrl}`;
 
   if (status >= 500) {
-    console.error('[error]', err);
+    console.error(`[error] ${logId} ${where}`, err);
+    message = 'Đã có lỗi xảy ra, vui lòng thử lại sau.';
+    code = code || 'INTERNAL';
+    details = undefined; // không lộ chi tiết nội bộ
+  } else if (env.nodeEnv !== 'test') {
+    console.warn(`[warn] ${logId} ${where} -> ${status} ${code || 'ERROR'}`);
   }
 
   const error = {
-    code: err.code || (status >= 500 ? 'INTERNAL' : 'ERROR'),
-    message:
-      status >= 500 ? 'Đã có lỗi xảy ra, vui lòng thử lại sau.' : err.message || 'Yêu cầu lỗi.',
+    code: code || 'ERROR',
+    message: message || 'Yêu cầu lỗi.',
   };
 
   // details chỉ dùng cho lỗi 4xx do người dùng gửi sai (vd: từng trường validation)
-  if (status < 500 && Array.isArray(err.details) && err.details.length > 0) {
-    error.details = err.details;
+  if (status < 500 && Array.isArray(details) && details.length > 0) {
+    error.details = details;
   }
 
   // Chuẩn HTTP: 401 nên kèm WWW-Authenticate để client biết dùng Bearer token.

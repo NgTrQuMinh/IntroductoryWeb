@@ -4,6 +4,18 @@ const dotenv = require('dotenv');
 // Nạp .env ở thư mục gốc của Server
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+/**
+ * TRUST_PROXY: '' => false (chạy trực tiếp), '1' => số hop, 'loopback' => chuỗi Express hiểu.
+ * Chỉ bật khi server nằm sau proxy, nếu không kẻ gửi header X-Forwarded-For giả sẽ lách rate limit.
+ */
+function parseTrustProxy(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return false;
+  if (/^\d+$/.test(raw)) return Number(raw);
+  if (raw === 'true') return true;
+  return raw;
+}
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
@@ -23,6 +35,16 @@ const env = {
   jwtSecret: (process.env.JWT_SECRET || '').trim(),
   // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  // Số hop proxy tin cậy (đặt khi chạy sau nginx/Cloudflare để rate limit đọc đúng IP)
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+  // Giới hạn tần suất (0.2 mục 6.2: login 10/15 phút, contact 5/10 phút)
+  rateLimit: {
+    windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
+    contactWindowMs: Number(process.env.RATE_LIMIT_CONTACT_WINDOW_MS) || 10 * 60 * 1000,
+    loginMax: Number(process.env.RATE_LIMIT_LOGIN_MAX) || 10,
+    contactMax: Number(process.env.RATE_LIMIT_CONTACT_MAX) || 5,
+    globalMax: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 600,
+  },
 };
 
 module.exports = env;
