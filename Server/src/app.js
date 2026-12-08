@@ -2,20 +2,57 @@ const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const hpp = require('hpp');
 const morgan = require('morgan');
 
 const env = require('./config/env');
 const routes = require('./routes');
+const requestId = require('./middleware/requestId');
+const { parseQuery } = require('./middleware/querySanitizer');
+const { apiLimiter } = require('./middleware/rateLimit');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
 app.disable('x-powered-by');
-app.use(helmet());
-app.use(cors({ origin: env.corsOrigin }));
+
+// Query trùng tên chỉ giữ giá trị cuối (Express 5 parse lại req.query mỗi lần đọc).
+app.set('query parser', parseQuery);
+
+// Chỉ tin header X-Forwarded-For khi server thật sự nằm sau proxy (TRUST_PROXY=1).
+if (env.trustProxy) {
+  app.set('trust proxy', env.trustProxy);
+}
+
+// Mã yêu cầu: trả về client + dùng khi tra log lỗi.
+app.use(requestId);
+
+app.use(
+  helmet({
+    // Ảnh tĩnh của API được nhúng từ domain web (khác origin khi chạy dev).
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }),
+);
+
+app.use(
+  cors({
+    origin: env.corsOrigin,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    exposedHeaders: ['X-Request-Id', 'RateLimit', 'RateLimit-Policy', 'Retry-After'],
+    maxAge: 86400,
+    optionsSuccessStatus: 204,
+  }),
+);
+
 app.use(express.json({ limit: '100kb' }));
-app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+// parameterLimit: chặn gửi hàng nghìn tham số trong một request
+app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 50 }));
+
+// Chống HTTP Parameter Pollution cho body urlencoded (query xử lý ở `query parser` phía trên)
+app.use(hpp());
+
 if (env.nodeEnv !== 'test') {
   app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 }
@@ -23,7 +60,7 @@ if (env.nodeEnv !== 'test') {
 // File tĩnh (ảnh upload sau này, favicon, robots.txt...)
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-app.use('/api', routes);
+app.use('/api', apiLimiter, routes);
 
 app.use(notFound);
 app.use(errorHandler);

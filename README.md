@@ -73,7 +73,7 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   └── src/
 │       ├── config/         # env.js, db.js
 │       ├── controller/     # health, auth, item, category
-│       ├── middleware/     # notFound, errorHandler, validate (zod), auth (JWT)
+│       ├── middleware/     # notFound, errorHandler, validate, auth, rateLimit, requestId
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
 │       ├── routes/         # health, auth, item, category
 │       ├── services/       # auth.service.js, item.service.js, category.service.js
@@ -118,15 +118,32 @@ Mọi lỗi trả về cùng một định dạng:
 { "success": false, "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [] } }
 ```
 
+Mỗi response có header `X-Request-Id`; khi báo lỗi, gửi kèm mã này để tra log server.
+
+## Bảo mật
+
+| Lớp           | Đang bật                                                                  |
+| ------------- | ------------------------------------------------------------------------- |
+| Helmet        | CSP, `nosniff`, `X-Frame-Options`, ẩn `X-Powered-By`                      |
+| CORS          | Chỉ domain trong `CORS_ORIGIN`; preflight trả 204                         |
+| Rate limit    | Đăng nhập 10 lượt/15 phút/IP, toàn API 600/15 phút (bỏ qua `/health`)     |
+| HPP           | Tham số trùng tên chỉ giữ giá trị cuối                                    |
+| Giới hạn body | JSON/urlencoded ≤ 100KB, tối đa 50 tham số                                |
+| Xử lý lỗi     | 4xx tiếng Việt kèm `details`, 5xx ẩn chi tiết; log 4xx/5xx kèm request id |
+| Mật khẩu      | bcrypt 12 vòng, không trả `passwordHash` ra API                           |
+
+Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi tiết: `docs/Backend/3.5_Bao_mat.md`.
+
 ## Lỗi thường gặp
 
-| Lỗi                                | Nguyên nhân                                               | Cách xử lý                                             |
-| ---------------------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
-| `querySrv ECONNREFUSED`            | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env` |
-| `Could not connect to any servers` | IP chưa được whitelist trên Atlas                         | Atlas → Network Access → thêm IP hiện tại              |
-| `db: "disconnected"`               | `MONGODB_URI` trống hoặc sai                              | Kiểm tra lại chuỗi kết nối trong `Server/.env`         |
-| `401 UNAUTHORIZED` khi gọi API ghi | Thiếu/hết hạn token hoặc chưa đăng nhập                   | `POST /api/auth/login` rồi gửi `Authorization: Bearer` |
-| Cổng 5000/5173 đang bận            | Tiến trình cũ chưa tắt                                    | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ         |
+| Lỗi                                | Nguyên nhân                                               | Cách xử lý                                               |
+| ---------------------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
+| `querySrv ECONNREFUSED`            | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`   |
+| `Could not connect to any servers` | IP chưa được whitelist trên Atlas                         | Atlas → Network Access → thêm IP hiện tại                |
+| `db: "disconnected"`               | `MONGODB_URI` trống hoặc sai                              | Kiểm tra lại chuỗi kết nối trong `Server/.env`           |
+| `401 UNAUTHORIZED` khi gọi API ghi | Thiếu/hết hạn token hoặc chưa đăng nhập                   | `POST /api/auth/login` rồi gửi `Authorization: Bearer`   |
+| `429 TOO_MANY_REQUESTS`            | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit  | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM) |
+| Cổng 5000/5173 đang bận            | Tiến trình cũ chưa tắt                                    | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ           |
 
 ## Quy ước
 
