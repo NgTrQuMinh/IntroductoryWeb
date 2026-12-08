@@ -1,9 +1,9 @@
 # Website giới thiệu Cà phê Nhà Gỗ
 
-Website giới thiệu cơ sở kinh doanh nhỏ: **React (Vite) + Express + MongoDB (Mongoose)**.
+Website giới thiệu cơ sở kinh doanh nhỏ: **React 19 (Vite) + Tailwind CSS 4 + Express + MongoDB (Mongoose)**.
 Dự án mẫu cho quán cà phê — 4 trang công khai + 1 khu quản trị.
 
-> Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`).
+> Tài liệu dự án: `docs/` — khảo sát & hợp đồng (`docs/Khảo sát/`), thiết kế (`docs/Thiết kế/`), ghi chú khởi tạo (`docs/Khởi tạo/`), backend (`docs/Backend/`), frontend (`docs/Frontend/`).
 
 ## Yêu cầu
 
@@ -21,7 +21,15 @@ npm install                 # cài cho cả root, client và server (npm workspa
 Copy-Item Server/.env.example Server/.env
 # macOS/Linux:
 cp Server/.env.example Server/.env
+
+# Biến môi trường cho web (chỉnh VITE_API_URL khi deploy)
+# Windows PowerShell:
+Copy-Item Client/.env.example Client/.env
+# macOS/Linux:
+cp Client/.env.example Client/.env
 ```
+
+Mặc định `Client/.env` để `VITE_API_URL=/api` — Vite proxy sang API cổng 5000 nên dev không vướng CORS. Khi build production, đặt URL API thật (ví dụ `https://api.nhago.vn/api`).
 
 Mở `Server/.env` và điền `MONGODB_URI` (chuỗi kết nối Atlas). Để trống thì server vẫn chạy nhưng `/api/health` báo `db: "disconnected"`.
 
@@ -43,6 +51,19 @@ npm run dev:client # chỉ chạy web
 
 - Web: <http://localhost:5173>
 - API: <http://localhost:5000/api/health>
+
+## Giao diện
+
+| Đường dẫn      | Trang                           | Trạng thái                       |
+| -------------- | ------------------------------- | -------------------------------- |
+| `/`            | Trang chủ (hero + kiểm tra API) | Khung 4.1, nội dung đầy đủ ở 4.3 |
+| `/gioi-thieu`  | Giới thiệu quán                 | Khung, hoàn thiện ở 4.5          |
+| `/menu`        | Menu                            | Khung, hoàn thiện ở 4.4          |
+| `/lien-he`     | Liên hệ                         | Khung, hoàn thiện ở 4.6          |
+| `/admin/login` | Đăng nhập quản trị              | Khung, form thật ở Phase 5       |
+| `*`            | 404                             | Đã có                            |
+
+Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`. Chi tiết: `docs/Frontend/4.1_Khung_React.md`.
 
 ## Tạo tài khoản admin
 
@@ -76,13 +97,16 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 ```
 .
-├── Client/                 # React + Vite
+├── Client/                 # React + Vite + Tailwind
 │   ├── public/
 │   └── src/
-│       ├── services/api.js # lớp gọi API dùng chung
-│       ├── App.jsx
-│       ├── main.jsx
-│       └── index.css
+│       ├── components/     # AppShell (header/footer), PagePlaceholder
+│       ├── config/         # env.js (đọc VITE_API_URL, tên quán)
+│       ├── pages/          # Home, About, Menu, Contact, AdminLogin, NotFound
+│       ├── services/       # http.js (axios), api.js (hàm gọi API)
+│       ├── App.jsx         # router theo sitemap WBS 1.1
+│       ├── main.jsx        # nạp font + CSS
+│       └── index.css       # Tailwind 4 + @theme từ design tokens
 ├── Server/                 # Express + Mongoose
 │   ├── public/             # file tĩnh (favicon, robots.txt, ảnh upload sau này)
 │   ├── scripts/            # create-admin.js (CLI tạo tài khoản admin)
@@ -152,19 +176,22 @@ Ngưỡng rate limit đổi được trong `Server/.env` (`RATE_LIMIT_*`). Chi t
 
 ## Lỗi thường gặp
 
-| Lỗi                                | Nguyên nhân                                               | Cách xử lý                                               |
-| ---------------------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
-| `querySrv ECONNREFUSED`            | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`   |
-| `Could not connect to any servers` | IP chưa được whitelist trên Atlas                         | Atlas → Network Access → thêm IP hiện tại                |
-| `db: "disconnected"`               | `MONGODB_URI` trống hoặc sai                              | Kiểm tra lại chuỗi kết nối trong `Server/.env`           |
-| `401 UNAUTHORIZED` khi gọi API ghi | Thiếu/hết hạn token hoặc chưa đăng nhập                   | `POST /api/auth/login` rồi gửi `Authorization: Bearer`   |
-| `429 TOO_MANY_REQUESTS`            | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit  | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM) |
-| Cổng 5000/5173 đang bận            | Tiến trình cũ chưa tắt                                    | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ           |
+| Lỗi                                  | Nguyên nhân                                               | Cách xử lý                                                          |
+| ------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
+| `querySrv ECONNREFUSED`              | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env`              |
+| `Could not connect to any servers`   | IP chưa được whitelist trên Atlas                         | Atlas → Network Access → thêm IP hiện tại                           |
+| `db: "disconnected"`                 | `MONGODB_URI` trống hoặc sai                              | Kiểm tra lại chuỗi kết nối trong `Server/.env`                      |
+| `401 UNAUTHORIZED` khi gọi API ghi   | Thiếu/hết hạn token hoặc chưa đăng nhập                   | `POST /api/auth/login` rồi gửi `Authorization: Bearer`              |
+| `429 TOO_MANY_REQUESTS`              | Sai mật khẩu 5 lần (khoá tài khoản) hoặc vượt rate limit  | Chờ 15 phút hoặc khởi động lại server (bộ đếm trong RAM)            |
+| Web báo "Không kết nối được máy chủ" | API chưa chạy hoặc `VITE_API_URL` sai                     | Chạy `npm run dev:server`; sửa `Client/.env` rồi khởi động lại Vite |
+| Trình duyệt chặn CORS                | Domain web không có trong `CORS_ORIGIN` của server        | Thêm domain vào `Server/.env` rồi khởi động lại server              |
+| Cổng 5000/5173 đang bận              | Tiến trình cũ chưa tắt                                    | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ                      |
 
 ## Quy ước
 
 - Server dùng **CommonJS** (`require`), Client dùng **ESM** (`import`).
-- Không commit `.env`; mọi biến mới phải thêm vào `.env.example`.
+- Không commit `.env`; mọi biến mới phải thêm vào `Server/.env.example` hoặc `Client/.env.example`.
 - Định dạng lỗi API thống nhất `{ success, error: { code, message } }`.
+- Gọi API trong component qua `Client/src/services/api.js`, không gọi `fetch`/`axios` trực tiếp.
 - API ghi (`POST/PUT/DELETE`) và `includeInactive=true` yêu cầu JWT; token hạn 7 ngày, đổi mật khẩu sẽ thu hồi token cũ.
 - Màu/font/ khoảng cách lấy từ `docs/Thiết kế/design-tokens.css`, không hard-code.
