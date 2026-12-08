@@ -19,6 +19,10 @@ const env = {
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean),
+  // Khoá ký JWT. Bắt buộc ở production; khi phát triển có thể để trống (dùng khoá tạm).
+  jwtSecret: (process.env.JWT_SECRET || '').trim(),
+  // Hạn token: 7 ngày theo 0.2 mục 6.3 (F06.1)
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
 
 module.exports = env;

@@ -42,6 +42,8 @@ const userSchema = new mongoose.Schema(
     // Đếm số lần đăng nhập sai liên tiếp + thời điểm mở khoá (0.2: khoá sau 5 lần sai)
     loginAttempts: { type: Number, default: 0, min: 0, select: false },
     lockedUntil: { type: Date, default: null, select: false },
+    // Tăng mỗi lần đổi mật khẩu => token cũ hết hiệu lực (đăng xuất mọi phiên)
+    tokenVersion: { type: Number, default: 0, min: 0, select: false },
   },
   {
     timestamps: true,
@@ -53,6 +55,7 @@ const userSchema = new mongoose.Schema(
         delete ret.passwordHash;
         delete ret.loginAttempts;
         delete ret.lockedUntil;
+        delete ret.tokenVersion;
         return ret;
       },
     },

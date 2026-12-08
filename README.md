@@ -25,6 +25,14 @@ cp Server/.env.example Server/.env
 
 Mở `Server/.env` và điền `MONGODB_URI` (chuỗi kết nối Atlas). Để trống thì server vẫn chạy nhưng `/api/health` báo `db: "disconnected"`.
 
+Điền thêm `JWT_SECRET` (bắt buộc ở production) — tạo khoá ngẫu nhiên:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Ở máy phát triển có thể để trống: server dùng khoá tạm và in cảnh báo.
+
 ## Chạy
 
 ```bash
@@ -64,13 +72,13 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── public/             # file tĩnh (favicon, robots.txt, ảnh upload sau này)
 │   └── src/
 │       ├── config/         # env.js, db.js
-│       ├── controller/     # health, item, category
-│       ├── middleware/     # notFound, errorHandler, validate (zod)
+│       ├── controller/     # health, auth, item, category
+│       ├── middleware/     # notFound, errorHandler, validate (zod), auth (JWT)
 │       ├── model/          # User, Category, Item, Settings, Message, Gallery, Appointment
-│       ├── routes/         # health, item, category
-│       ├── services/       # item.service.js, category.service.js
-│       ├── utils/          # ApiError, slugify, validators
-│       ├── validation/     # schema zod cho item/category
+│       ├── routes/         # health, auth, item, category
+│       ├── services/       # auth.service.js, item.service.js, category.service.js
+│       ├── utils/          # ApiError, slugify, validators, token (JWT)
+│       ├── validation/     # schema zod cho auth/item/category
 │       ├── app.js          # khởi tạo Express
 │       └── server.js       # kết nối DB + listen + graceful shutdown
 ├── docs/                   # hồ sơ dự án theo từng phase WBS
@@ -81,22 +89,28 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 
 ## API hiện có
 
-| Method | Đường dẫn             | Mô tả                                    | Kết quả   |
-| ------ | --------------------- | ---------------------------------------- | --------- |
-| GET    | `/api`                | Thông tin API + danh sách endpoint       | 200       |
-| GET    | `/api/health`         | Trạng thái server + DB                   | 200       |
-| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa           | 200 / 503 |
-| GET    | `/api/categories`     | Nhóm món đang hiển thị                   | 200       |
-| POST   | `/api/categories`     | Thêm nhóm (chưa gắn xác thực — 3.4)      | 201       |
-| PUT    | `/api/categories/:id` | Sửa nhóm                                 | 200       |
-| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) | 200       |
-| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang   | 200       |
-| GET    | `/api/items/:slug`    | Chi tiết món theo slug                   | 200       |
-| POST   | `/api/items`          | Thêm món                                 | 201       |
-| PUT    | `/api/items/:id`      | Sửa món                                  | 200       |
-| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm)                         | 200       |
+| Method | Đường dẫn             | Mô tả                                       | Kết quả         |
+| ------ | --------------------- | ------------------------------------------- | --------------- |
+| GET    | `/api`                | Thông tin API + danh sách endpoint          | 200             |
+| GET    | `/api/health`         | Trạng thái server + DB                      | 200             |
+| GET    | `/api/health/ready`   | Readiness: DB đã sẵn sàng chưa              | 200 / 503       |
+| POST   | `/api/auth/login`     | Đăng nhập admin → JWT 7 ngày                | 200 / 401 / 429 |
+| GET    | `/api/auth/me`        | Admin của phiên hiện tại 🔒                 | 200 / 401       |
+| PUT    | `/api/auth/password`  | Đổi mật khẩu, thu hồi token cũ 🔒           | 200 / 400       |
+| GET    | `/api/categories`     | Nhóm món đang hiển thị                      | 200             |
+| POST   | `/api/categories`     | Thêm nhóm 🔒                                | 201 / 401       |
+| PUT    | `/api/categories/:id` | Sửa nhóm 🔒                                 | 200 / 401       |
+| DELETE | `/api/categories/:id` | Ẩn nhóm (chặn nếu còn món đang hiển thị) 🔒 | 200 / 401 / 409 |
+| GET    | `/api/items`          | Danh sách món, lọc/tìm kiếm/phân trang      | 200             |
+| GET    | `/api/items/:slug`    | Chi tiết món theo slug                      | 200 / 404       |
+| POST   | `/api/items`          | Thêm món 🔒                                 | 201 / 401       |
+| PUT    | `/api/items/:id`      | Sửa món 🔒                                  | 200 / 401       |
+| DELETE | `/api/items/:id`      | Ẩn món (xoá mềm) 🔒                         | 200 / 401       |
+
+🔒 = cần header `Authorization: Bearer <token>` từ `POST /api/auth/login` (WBS 3.4).
 
 Bộ lọc `GET /api/items`: `?category=<id-hoặc-slug>&q=<từ khoá>&page=1&limit=20&includeInactive=true`.
+`includeInactive=true` (xem cả mục đã ẩn) cũng yêu cầu token; không token → 401.
 
 Mọi lỗi trả về cùng một định dạng:
 
@@ -111,6 +125,7 @@ Mọi lỗi trả về cùng một định dạng:
 | `querySrv ECONNREFUSED`            | Node dùng resolver `127.0.0.1` không trả lời truy vấn SRV | Điền `DNS_SERVERS=1.1.1.1,8.8.8.8` trong `Server/.env` |
 | `Could not connect to any servers` | IP chưa được whitelist trên Atlas                         | Atlas → Network Access → thêm IP hiện tại              |
 | `db: "disconnected"`               | `MONGODB_URI` trống hoặc sai                              | Kiểm tra lại chuỗi kết nối trong `Server/.env`         |
+| `401 UNAUTHORIZED` khi gọi API ghi | Thiếu/hết hạn token hoặc chưa đăng nhập                   | `POST /api/auth/login` rồi gửi `Authorization: Bearer` |
 | Cổng 5000/5173 đang bận            | Tiến trình cũ chưa tắt                                    | Đổi `PORT` trong `.env` hoặc tắt tiến trình cũ         |
 
 ## Quy ước
@@ -118,4 +133,5 @@ Mọi lỗi trả về cùng một định dạng:
 - Server dùng **CommonJS** (`require`), Client dùng **ESM** (`import`).
 - Không commit `.env`; mọi biến mới phải thêm vào `.env.example`.
 - Định dạng lỗi API thống nhất `{ success, error: { code, message } }`.
+- API ghi (`POST/PUT/DELETE`) và `includeInactive=true` yêu cầu JWT; token hạn 7 ngày, đổi mật khẩu sẽ thu hồi token cũ.
 - Màu/font/ khoảng cách lấy từ `docs/Thiết kế/design-tokens.css`, không hard-code.
