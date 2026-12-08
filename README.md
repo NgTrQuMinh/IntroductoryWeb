@@ -54,16 +54,22 @@ npm run dev:client # chỉ chạy web
 
 ## Giao diện
 
-| Đường dẫn      | Trang                           | Trạng thái                       |
-| -------------- | ------------------------------- | -------------------------------- |
-| `/`            | Trang chủ (hero + kiểm tra API) | Khung 4.1, nội dung đầy đủ ở 4.3 |
-| `/gioi-thieu`  | Giới thiệu quán                 | Khung, hoàn thiện ở 4.5          |
-| `/menu`        | Menu                            | Khung, hoàn thiện ở 4.4          |
-| `/lien-he`     | Liên hệ                         | Khung, hoàn thiện ở 4.6          |
-| `/admin/login` | Đăng nhập quản trị              | Khung, form thật ở Phase 5       |
-| `*`            | 404                             | Đã có                            |
+| Đường dẫn      | Trang                           | Trạng thái                        |
+| -------------- | ------------------------------- | --------------------------------- |
+| `/`            | Trang chủ (hero + kiểm tra API) | Layout 4.2, nội dung đầy đủ ở 4.3 |
+| `/gioi-thieu`  | Giới thiệu quán                 | Layout 4.2, hoàn thiện ở 4.5      |
+| `/menu`        | Menu                            | Layout 4.2, hoàn thiện ở 4.4      |
+| `/lien-he`     | Liên hệ                         | Layout 4.2, hoàn thiện ở 4.6      |
+| `/admin/login` | Đăng nhập quản trị              | Khung, form thật ở Phase 5        |
+| `*`            | 404                             | Đã có                             |
 
-Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`. Chi tiết: `docs/Frontend/4.1_Khung_React.md`.
+Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
+
+Mọi trang công khai dùng chung `AppShell`: header dính (logo, menu ngang ở desktop, nút gọi + nút menu ở mobile), `<main>` và footer 4 tầng (địa chỉ, giờ mở cửa, SĐT/Zalo, link nhanh). Menu điện thoại mở dạng drawer từ phải, đóng bằng `Escape`/bấm nền/bấm link và tự đóng khi chuyển trang; `Tab` được giữ trong drawer, focus trả về nút mở khi đóng. `/admin/login` cố ý nằm ngoài layout công khai.
+
+Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán (địa chỉ, SĐT, giờ mở cửa) ở `Client/src/config/site.js` — hiện là giá trị `[giả định]`, sẽ thay bằng API settings ở Phase 5.
+
+Chi tiết: `docs/Frontend/4.1_Khung_React.md` và `docs/Frontend/4.2_Layout.md`.
 
 ## Tạo tài khoản admin
 
@@ -100,8 +106,8 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 ├── Client/                 # React + Vite + Tailwind
 │   ├── public/
 │   └── src/
-│       ├── components/     # AppShell (header/footer), PagePlaceholder
-│       ├── config/         # env.js (đọc VITE_API_URL, tên quán)
+│       ├── components/     # AppShell, SiteHeader, SiteFooter, MobileMenu, BrandLogo, icons
+│       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
 │       ├── pages/          # Home, About, Menu, Contact, AdminLogin, NotFound
 │       ├── services/       # http.js (axios), api.js (hàm gọi API)
 │       ├── App.jsx         # router theo sitemap WBS 1.1

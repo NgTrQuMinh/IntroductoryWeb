@@ -118,3 +118,22 @@
     }
   }
 }
+
+/* Drawer menu di động (WBS 4.2) — bị vô hiệu khi người dùng giảm chuyển động. */
+@keyframes menu-panel-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes menu-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
