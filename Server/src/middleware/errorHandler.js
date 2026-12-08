@@ -20,5 +20,10 @@ module.exports = function errorHandler(err, req, res, _next) {
     error.details = err.details;
   }
 
+  // Chuẩn HTTP: 401 nên kèm WWW-Authenticate để client biết dùng Bearer token.
+  if (status === 401) {
+    res.set('WWW-Authenticate', 'Bearer');
+  }
+
   res.status(status).json({ success: false, error });
 };

@@ -22,6 +22,14 @@ class ApiError extends Error {
   static conflict(message) {
     return new ApiError(409, 'CONFLICT', message);
   }
+
+  static unauthorized(message = 'Cần đăng nhập để thực hiện thao tác này') {
+    return new ApiError(401, 'UNAUTHORIZED', message);
+  }
+
+  static tooManyRequests(message = 'Quá nhiều yêu cầu, vui lòng thử lại sau') {
+    return new ApiError(429, 'TOO_MANY_REQUESTS', message);
+  }
 }
 
 module.exports = ApiError;

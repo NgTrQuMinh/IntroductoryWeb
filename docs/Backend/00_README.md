@@ -9,15 +9,16 @@ Tài liệu backend: model, API, xác thực, bảo mật. Mỗi tệp ứng v�
 | `3.1_Models.md` | 3.1 | 4 model `users`, `categories`, `items`, `settings` + slugify + 16 test | ✅ v1.0 |
 | `3.2_Models_Noi_dung.md` | 3.2 | 3 model `messages`, `gallery`, `appointments` + validators dùng chung + 13 test | ✅ v1.0 |
 | `3.3_API_Items_Categories.md` | 3.3 | 9 endpoint items/categories, zod, phân trang, xoá mềm, `id` thay `_id` + 14 test | ✅ v1.0 |
+| `3.4_Dang_nhap_JWT.md` | 3.4 | 3 endpoint auth, JWT 7 ngày, khoá sau 5 lần sai, thu hồi token khi đổi mật khẩu + 43 test | ✅ v1.0 |
 
 ## Trạng thái Phase 3
 
 ```
 3.1 Model users/categories/items/settings   ✅ xong
 3.2 Model messages/gallery/appointments     ✅ xong (appointments chưa dùng — P3)
-3.3 API items + categories + validate zod   ✅ xong (chưa gắn auth — 3.4)
-3.4 Đăng nhập admin (JWT) + middleware      ⬜ tiếp theo
-3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ⬜
+3.3 API items + categories + validate zod   ✅ xong
+3.4 Đăng nhập admin (JWT) + middleware      ✅ xong (API quản trị đã chặn 401)
+3.5 Bảo mật: rate limit, hpp, xử lý lỗi     ⬜ tiếp theo
 3.6 Script tạo tài khoản admin              ⬜
 ```
 
