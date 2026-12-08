@@ -1,25 +1,12 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
-import { APP_NAME } from '../config/env.js';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'Trang chủ', end: true },
-  { to: '/gioi-thieu', label: 'Giới thiệu' },
-  { to: '/menu', label: 'Menu' },
-  { to: '/lien-he', label: 'Liên hệ' },
-];
-
-function navClass({ isActive }) {
-  const base = 'rounded-pill px-3 py-2 text-sm font-medium transition-colors';
-  return isActive
-    ? `${base} bg-brand-50 text-brand-700`
-    : `${base} text-muted hover:bg-neutral-100 hover:text-ink`;
-}
+import SiteFooter from './SiteFooter.jsx';
+import SiteHeader from './SiteHeader.jsx';
 
 /**
- * Khung trang công khai: header + nội dung + footer.
- * Đây là bản tối giản của WBS 4.1; header/footer đầy đủ (logo, menu mobile, CTA)
- * sẽ được hoàn thiện ở việc 4.2.
+ * Layout dùng chung cho mọi trang công khai (WBS 4.2):
+ * header dính + nội dung + footer đầy đủ.
+ * Trang quản trị cố ý nằm ngoài layout này (xem App.jsx).
  */
 export default function AppShell() {
   return (
@@ -31,32 +18,13 @@ export default function AppShell() {
         Bỏ qua điều hướng
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <NavLink to="/" className="font-heading text-lg font-semibold text-ink">
-            {APP_NAME}
-          </NavLink>
-
-          <nav aria-label="Điều hướng chính" className="flex items-center gap-1 overflow-x-auto">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="noi-dung" className="flex-1">
         <Outlet />
       </main>
 
-      <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 {APP_NAME}. Giữ mọi quyền.</p>
-          <p>Khung giao diện WBS 4.1 — nội dung hoàn chỉnh ở các việc 4.2–4.7.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
