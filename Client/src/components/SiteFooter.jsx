@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { NAV_ITEMS } from '../config/navigation.js';
 import { SITE } from '../config/site.js';
+import { getTodayHours } from '../utils/openingHours.js';
 import BrandLogo from './BrandLogo.jsx';
 import {
   ArrowUpRightIcon,
@@ -14,6 +15,7 @@ import {
 } from './icons.jsx';
 
 const YEAR = new Date().getFullYear();
+const TODAY_HOURS = getTodayHours().text;
 
 /**
  * Footer 4 tầng theo WBS 1.1 mục 1.3: logo + giới thiệu, liên hệ,
@@ -60,7 +62,7 @@ export default function SiteFooter() {
               </a>
               <span className="flex gap-2.5 text-brand-100/85">
                 <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
-                <span>{SITE.openingHours}</span>
+                <span>Hôm nay: {TODAY_HOURS}</span>
               </span>
               <a
                 href={`mailto:${SITE.email}`}
