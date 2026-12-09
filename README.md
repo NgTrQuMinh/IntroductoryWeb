@@ -58,7 +58,7 @@ npm run dev:client # chỉ chạy web
 | -------------- | ------------------ | ------------------------------------------ |
 | `/`            | Trang chủ          | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ) |
 | `/gioi-thieu`  | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
-| `/menu`        | Menu               | Layout 4.2, hoàn thiện ở 4.4               |
+| `/menu`        | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)        |
 | `/lien-he`     | Liên hệ            | Layout 4.2, hoàn thiện ở 4.5               |
 | `/admin/login` | Đăng nhập quản trị | Khung, form thật ở Phase 5                 |
 | `*`            | 404                | Đã có                                      |
@@ -69,7 +69,7 @@ Mọi trang công khai dùng chung `AppShell`: header dính (logo, menu ngang �
 
 Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán (địa chỉ, SĐT, giờ mở cửa) ở `Client/src/config/site.js` — hiện là giá trị `[giả định]`, sẽ thay bằng API settings ở Phase 5.
 
-Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md` và `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md`.
+Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md` và `docs/Frontend/4.4_Trang_Menu.md`.
 
 ### Nội dung trang chủ & Giới thiệu
 
@@ -78,6 +78,14 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md` v�
 - Mỗi trang tự đặt `<title>` + meta description qua `usePageMeta` và trả lại khi rời trang.
 - Giờ mở cửa, địa chỉ, SĐT, tiện ích, nội dung giới thiệu nằm trong `Client/src/config/site.js`, đều là giá trị `[giả định]` chờ khách duyệt và sẽ thay bằng API settings ở Phase 5.
 - Ảnh trong `Client/public/images/` là **ảnh minh hoạ SVG** (khách chưa giao ảnh). Thay bằng ảnh thật cùng tên và cùng tỉ lệ là xong, không phải sửa JSX.
+
+### Trang Menu
+
+- Nhóm và món lấy từ `GET /api/categories` + `GET /api/items?limit=100`; trang không hard-code tên món hay giá.
+- Lọc theo nhóm tại chỗ (tab pill cuộn ngang ở mobile, danh sách dọc bên trái ở desktop); nhóm không có món đang bán thì không hiện.
+- Có trạng thái đang tải, lỗi + **Thử lại**, “Quán đang cập nhật thực đơn”.
+- Món chưa có ảnh hoặc ảnh lỗi dùng ô placeholder có icon ly; ảnh thật dùng `loading="lazy"`, `object-cover`.
+- Giá dạng `25.000đ · ly`; sửa món trong CSDL rồi tải lại là web đổi theo.
 
 ## Dữ liệu mẫu (dev)
 
@@ -130,7 +138,8 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   │   └── images/         # ảnh minh hoạ SVG (thay bằng ảnh thật của khách)
 │   └── src/
 │       ├── components/     # AppShell, header/footer, MobileMenu, FeaturedItems,
-│       │                   # OpeningHoursTable, OpeningStatus, LocationMap, AmenityIcon, icons
+│       │                   # MenuBrowser, MenuItemCard, OpeningHoursTable, OpeningStatus,
+│       │                   # LocationMap, AmenityIcon, icons
 │       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
 │       ├── hooks/          # usePageMeta.js (title + meta description theo trang)
 │       ├── pages/          # Home, About, Menu, Contact, AdminLogin, NotFound
