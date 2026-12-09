@@ -15,7 +15,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
  *   /menu        menu
  *   /lien-he     liên hệ
  *   /admin/login đăng nhập quản trị
- * Trang chủ và Giới thiệu đã hoàn thiện ở 4.3; Menu làm ở 4.4, Liên hệ ở 4.5.
+ * Trang chủ và Giới thiệu đã hoàn thiện ở 4.3; Menu ở 4.4, Liên hệ ở 4.5.
  */
 export default function App() {
   return (

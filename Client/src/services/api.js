@@ -18,6 +18,9 @@ export const api = {
   /** GET /api/items?category=&q=&page=&limit= */
   listItems: async (params) => unwrap(await http.get('/items', { params })),
 
+  /** POST /api/contact — gửi tin nhắn từ form liên hệ (API làm ở WBS 5.1). */
+  sendContact: async (payload) => unwrap(await http.post('/contact', payload)),
+
   /** POST /api/auth/login */
   login: async (credentials) => unwrap(await http.post('/auth/login', credentials)),
 

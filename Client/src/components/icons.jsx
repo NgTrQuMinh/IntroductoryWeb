@@ -74,6 +74,14 @@ export function ClockIcon({ className }) {
   );
 }
 
+export function CheckIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </Svg>
+  );
+}
+
 export function MailIcon({ className }) {
   return (
     <Svg className={className}>
