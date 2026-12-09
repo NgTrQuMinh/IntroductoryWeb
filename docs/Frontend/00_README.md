@@ -9,6 +9,7 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 | `4.1_Khung_React.md` | 4.1 | Router 5 route, axios + biến môi trường, Tailwind theo design tokens | ✅ v1.0 |
 | `4.2_Layout.md` | 4.2 | Header dính, footer 4 tầng, drawer menu mobile, layout dùng chung + 40 check CDP | ✅ v1.0 |
 | `4.3_Trang_chu_Gioi_thieu.md` | 4.3 | Trang chủ + Giới thiệu hoàn chỉnh: hero, món từ API, giờ mở cửa 7 ngày, bản đồ lazy, SEO từng trang, 4 ảnh minh hoạ | ✅ v1.0 |
+| `4.4_Trang_Menu.md` | 4.4 | Trang Menu từ API: tabs nhóm, lọc tại chỗ, thẻ món, nhóm rỗng ẩn, ảnh lazy + placeholder, 41 check CDP | ✅ v1.0 |
 
 ## Trạng thái Phase 4
 
@@ -16,8 +17,8 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 4.1 Khung React: router, axios, Tailwind, env API       ✅ xong
 4.2 Header, footer, layout responsive                   ✅ xong (40/40 check)
 4.3 Trang chủ + Giới thiệu (2 trang hoàn chỉnh)         ✅ xong (44/44 check)
-4.4 Trang Menu / Dịch vụ lấy dữ liệu từ API             ⬜ tiếp theo
-4.5 Trang Liên hệ: form + react-hook-form + zod         ⬜
+4.4 Trang Menu / Dịch vụ lấy dữ liệu từ API             ✅ xong (41/41 check)
+4.5 Trang Liên hệ: form + react-hook-form + zod         ⬜ tiếp theo
 4.6 Trang admin quản lý menu / dịch vụ                  ⬜
 4.7 Kiểm thử: đăng nhập, CRUD, form liên hệ              ⬜
 ```
@@ -29,7 +30,8 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 - Nội dung dài (câu chuyện, tiện ích, giờ mở cửa) cũng nằm trong `config/site.js` để thay bằng `settings` sau này mà không sửa JSX.
 - Màu/font/khoảng cách lấy từ `@theme` trong `Client/src/index.css` (nguồn: `docs/Thiết kế/design-tokens.css`).
 - Gọi API qua `services/api.js`, không gọi `fetch`/`axios` trực tiếp trong component.
-- Ảnh trong `Client/public/images/` hiện là **ảnh minh hoạ SVG**; thay bằng ảnh thật cùng tên/tỉ lệ khi khách giao file.
+- Trang Menu lấy nhóm/món từ API (4.4); thêm/sửa món trong CSDL rồi tải lại là web đổi theo, không hard-code tên món/giá.
+- Ảnh trong `Client/public/images/` hiện là **ảnh minh hoạ SVG**; thay bằng ảnh thật cùng tên/tỉ lệ khi khách giao file. Món chưa có ảnh dùng ô placeholder có icon ly.
 - Dữ liệu menu mẫu nạp bằng `npm run seed:demo` (đọc `menu.csv` của khách); đây là công cụ dev, không dùng production.
 - Biến môi trường mới phải thêm vào `Client/.env.example`.
 - Tên tệp tài liệu không dấu; nội dung và giao diện dùng tiếng Việt.

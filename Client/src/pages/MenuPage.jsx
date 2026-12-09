@@ -1,16 +1,37 @@
-import PagePlaceholder from '../components/PagePlaceholder.jsx';
+import MenuBrowser from '../components/MenuBrowser.jsx';
+import { SITE } from '../config/site.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
+const TITLE = 'Menu — Cà phê Nhà Gỗ';
+const DESCRIPTION =
+  'Menu cà phê rang tại quán, trà trái cây theo mùa và bánh nướng mỗi sáng tại Cà phê Nhà Gỗ. Giá cập nhật từ quán, xem theo từng nhóm món.';
+
+/**
+ * Trang Menu / Dịch vụ (WBS 4.4, 0.2 F03).
+ * Toàn bộ nhóm món và món lấy từ API — sửa trong trang quản trị rồi tải lại là thấy ngay.
+ */
 export default function MenuPage() {
+  usePageMeta({ title: TITLE, description: DESCRIPTION });
+
   return (
-    <PagePlaceholder
-      code="4.4"
-      title="Menu"
-      description="Danh sách món theo nhóm, giá rõ ràng, ảnh thật của quán. Bộ lọc nhóm và tìm kiếm sẽ được thêm ở việc 4.4."
-    >
-      <p className="mt-6 rounded-md border border-dashed border-line bg-surface p-4 text-sm text-muted">
-        Trang này sẽ gọi <code>GET /api/categories</code> và <code>GET /api/items</code> — hai API
-        đã chạy từ Phase 3.
-      </p>
-    </PagePlaceholder>
+    <>
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
+            Thực đơn
+          </p>
+          <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">Menu của Nhà Gỗ</h1>
+          <p className="mt-4 max-w-2xl text-muted">
+            {SITE.tagline} Giá cập nhật từ quán; món có thể tạm hết trong ngày, bạn{' '}
+            <a href={SITE.phone.href} className="font-semibold">
+              gọi {SITE.phone.display}
+            </a>{' '}
+            để kiểm tra trước.
+          </p>
+        </div>
+      </section>
+
+      <MenuBrowser />
+    </>
   );
 }
