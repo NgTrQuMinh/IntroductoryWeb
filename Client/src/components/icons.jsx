@@ -115,3 +115,66 @@ export function FacebookIcon({ className }) {
     </Svg>
   );
 }
+
+export function WifiIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M2.5 8.5a14 14 0 0 1 19 0M5.5 12a9.5 9.5 0 0 1 13 0M8.5 15.5a5 5 0 0 1 7 0" />
+      <circle cx="12" cy="19" r="1" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+export function PlugIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M9 2.5v5M15 2.5v5M6.5 7.5h11v3a5.5 5.5 0 0 1-11 0v-3ZM12 16v5" />
+    </Svg>
+  );
+}
+
+export function SnowflakeIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M12 2v20M4 6l16 12M20 6 4 18" />
+      <path d="m9 4 3 2 3-2M9 20l3-2 3 2M4.5 9.5 7 12l-2.5 2.5M19.5 9.5 17 12l2.5 2.5" />
+    </Svg>
+  );
+}
+
+export function ParkingIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M9.5 16.5v-9h3.2a2.8 2.8 0 0 1 0 5.6H9.5" />
+    </Svg>
+  );
+}
+
+export function SunIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />
+    </Svg>
+  );
+}
+
+export function TakeawayIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M5.5 7.5h13l1 13h-15l1-13Z" />
+      <path d="M8.5 7.5v-1a3.5 3.5 0 0 1 7 0v1" />
+    </Svg>
+  );
+}
+
+export function CakeIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M4 20.5h16M5.5 20.5v-6a2.5 2.5 0 0 1 2.5-2.5h8a2.5 2.5 0 0 1 2.5 2.5v6" />
+      <path d="M12 12V9M12 6.2c.9-.8 1.2-1.5 0-2.7-1.2 1.2-.9 1.9 0 2.7Z" />
+      <path d="M5.5 16.5c1 .9 2 .9 3 0s2-.9 3 0 2 .9 3 0 2-.9 3 0" />
+    </Svg>
+  );
+}

@@ -54,14 +54,14 @@ npm run dev:client # chỉ chạy web
 
 ## Giao diện
 
-| Đường dẫn      | Trang                           | Trạng thái                        |
-| -------------- | ------------------------------- | --------------------------------- |
-| `/`            | Trang chủ (hero + kiểm tra API) | Layout 4.2, nội dung đầy đủ ở 4.3 |
-| `/gioi-thieu`  | Giới thiệu quán                 | Layout 4.2, hoàn thiện ở 4.5      |
-| `/menu`        | Menu                            | Layout 4.2, hoàn thiện ở 4.4      |
-| `/lien-he`     | Liên hệ                         | Layout 4.2, hoàn thiện ở 4.6      |
-| `/admin/login` | Đăng nhập quản trị              | Khung, form thật ở Phase 5        |
-| `*`            | 404                             | Đã có                             |
+| Đường dẫn      | Trang              | Trạng thái                                 |
+| -------------- | ------------------ | ------------------------------------------ |
+| `/`            | Trang chủ          | ✅ đầy đủ ở 4.3 (hero, 6 món, giờ, bản đồ) |
+| `/gioi-thieu`  | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
+| `/menu`        | Menu               | Layout 4.2, hoàn thiện ở 4.4               |
+| `/lien-he`     | Liên hệ            | Layout 4.2, hoàn thiện ở 4.5               |
+| `/admin/login` | Đăng nhập quản trị | Khung, form thật ở Phase 5                 |
+| `*`            | 404                | Đã có                                      |
 
 Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
 
@@ -69,7 +69,29 @@ Mọi trang công khai dùng chung `AppShell`: header dính (logo, menu ngang �
 
 Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán (địa chỉ, SĐT, giờ mở cửa) ở `Client/src/config/site.js` — hiện là giá trị `[giả định]`, sẽ thay bằng API settings ở Phase 5.
 
-Chi tiết: `docs/Frontend/4.1_Khung_React.md` và `docs/Frontend/4.2_Layout.md`.
+Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md` và `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md`.
+
+### Nội dung trang chủ & Giới thiệu
+
+- Trang chủ: hero (3 nút Gọi · Zalo · Chỉ đường), nhãn “Đang mở / Đã đóng” theo giờ máy, 6 món nổi bật lấy từ `GET /api/items?limit=6` (có skeleton, lỗi + Thử lại, danh sách trống), khối giới thiệu ngắn, bảng giờ mở cửa 7 ngày và Google Maps nhúng `loading="lazy"`.
+- Giới thiệu: câu chuyện, 3 giá trị, 2 ảnh không gian, 7 tiện ích, CTA.
+- Mỗi trang tự đặt `<title>` + meta description qua `usePageMeta` và trả lại khi rời trang.
+- Giờ mở cửa, địa chỉ, SĐT, tiện ích, nội dung giới thiệu nằm trong `Client/src/config/site.js`, đều là giá trị `[giả định]` chờ khách duyệt và sẽ thay bằng API settings ở Phase 5.
+- Ảnh trong `Client/public/images/` là **ảnh minh hoạ SVG** (khách chưa giao ảnh). Thay bằng ảnh thật cùng tên và cùng tỉ lệ là xong, không phải sửa JSX.
+
+## Dữ liệu mẫu (dev)
+
+Database Atlas thường trống. Nạp menu mẫu từ file khách điền:
+
+```bash
+npm run seed:demo
+# [seed] 4 nhóm, 11 món mới, 0 món cập nhật (nguồn: menu.csv).
+```
+
+- Nguồn: `docs/Khảo sát/0.4_Tai_nguyen/03_Noi_dung/menu.csv`.
+- Upsert theo `slug`: chạy lại không nhân đôi, không ghi đè ảnh đã upload.
+- Món khách đánh dấu ngừng bán được nạp với `isActive = false` nên không hiện trên web.
+- **Chỉ dùng khi phát triển/demo**, không chạy trên dữ liệu thật của quán.
 
 ## Tạo tài khoản admin
 
@@ -105,17 +127,21 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 .
 ├── Client/                 # React + Vite + Tailwind
 │   ├── public/
+│   │   └── images/         # ảnh minh hoạ SVG (thay bằng ảnh thật của khách)
 │   └── src/
-│       ├── components/     # AppShell, SiteHeader, SiteFooter, MobileMenu, BrandLogo, icons
+│       ├── components/     # AppShell, header/footer, MobileMenu, FeaturedItems,
+│       │                   # OpeningHoursTable, OpeningStatus, LocationMap, AmenityIcon, icons
 │       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
+│       ├── hooks/          # usePageMeta.js (title + meta description theo trang)
 │       ├── pages/          # Home, About, Menu, Contact, AdminLogin, NotFound
 │       ├── services/       # http.js (axios), api.js (hàm gọi API)
+│       ├── utils/          # format.js (giá), openingHours.js (giờ mở cửa)
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens
 ├── Server/                 # Express + Mongoose
 │   ├── public/             # file tĩnh (favicon, robots.txt, ảnh upload sau này)
-│   ├── scripts/            # create-admin.js (CLI tạo tài khoản admin)
+│   ├── scripts/            # create-admin.js (CLI tạo admin), seed-demo.js (dữ liệu mẫu)
 │   └── src/
 │       ├── config/         # env.js, db.js
 │       ├── controller/     # health, auth, item, category

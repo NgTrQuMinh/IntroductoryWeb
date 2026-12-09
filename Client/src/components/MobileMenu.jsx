@@ -4,6 +4,7 @@ import { NavLink } from 'react-router-dom';
 
 import { NAV_ITEMS } from '../config/navigation.js';
 import { SITE } from '../config/site.js';
+import { getTodayHours } from '../utils/openingHours.js';
 import BrandLogo from './BrandLogo.jsx';
 import {
   ArrowUpRightIcon,
@@ -25,6 +26,7 @@ const FOCUSABLE =
 export default function MobileMenu({ open, onClose }) {
   const panelRef = useRef(null);
   const closeRef = useRef(null);
+  const today = getTodayHours();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -154,7 +156,7 @@ export default function MobileMenu({ open, onClose }) {
           </a>
 
           <p className="pt-2 text-xs leading-relaxed text-muted">
-            {SITE.openingHours}
+            Hôm nay: {today.text}
             <br />
             {SITE.address.text}
           </p>

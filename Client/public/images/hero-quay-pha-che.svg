@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" role="img" aria-label="Ảnh minh hoạ quầy pha chế của quán">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F8F0E3"/>
+      <stop offset="1" stop-color="#EAD8C0"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF6E4"/>
+      <stop offset="1" stop-color="#F2DDBC"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="1500" fill="url(#wall)"/>
+
+  <!-- Cửa sổ lớn -->
+  <rect x="120" y="150" width="960" height="820" rx="24" fill="url(#light)" stroke="#5E3B22" stroke-width="14"/>
+  <path d="M600 157v806M127 560h946" stroke="#5E3B22" stroke-width="10"/>
+  <g opacity="0.75">
+    <circle cx="360" cy="330" r="120" fill="#F7E3BC"/>
+    <path d="M120 780c90-120 170-150 250-120 90 34 130 90 210 60 70-26 130-96 230-84 90 11 150 74 270 54v270H120Z" fill="#D0A87F" opacity="0.55"/>
+    <path d="M120 820c80-70 150-86 230-60 90 28 140 72 230 44 80-25 150-78 250-62 90 15 150 60 250 48v180H120Z" fill="#55744A" opacity="0.5"/>
+  </g>
+
+  <!-- Đèn thả -->
+  <path d="M330 0v250M870 0v300" stroke="#442A19" stroke-width="8"/>
+  <path d="M250 250h160l-34 90h-92Z" fill="#7A4E2D"/>
+  <path d="M790 300h160l-34 90h-92Z" fill="#7A4E2D"/>
+  <circle cx="330" cy="346" r="18" fill="#F7E3BC"/>
+  <circle cx="870" cy="396" r="18" fill="#F7E3BC"/>
+
+  <!-- Quầy gỗ -->
+  <rect x="0" y="1080" width="1200" height="420" fill="#5E3B22"/>
+  <rect x="0" y="1040" width="1200" height="56" rx="10" fill="#7A4E2D"/>
+  <path d="M0 1160h1200M0 1300h1200" stroke="#442A19" stroke-width="6" opacity="0.5"/>
+
+  <!-- Máy pha cà phê -->
+  <g>
+    <rect x="700" y="790" width="300" height="230" rx="14" fill="#2E1C11"/>
+    <rect x="724" y="816" width="252" height="92" rx="8" fill="#7A4E2D"/>
+    <circle cx="786" cy="862" r="20" fill="#E3C9AC"/>
+    <circle cx="912" cy="862" r="20" fill="#E3C9AC"/>
+    <rect x="742" y="932" width="216" height="56" rx="8" fill="#442A19"/>
+    <path d="M790 1000v42M902 1000v42" stroke="#1F130C" stroke-width="10"/>
+    <rect x="770" y="1022" width="52" height="20" rx="4" fill="#D0A87F"/>
+    <rect x="890" y="1022" width="52" height="20" rx="4" fill="#D0A87F"/>
+  </g>
+
+  <!-- Tách cà phê -->
+  <g>
+    <ellipse cx="430" cy="1030" rx="120" ry="22" fill="#442A19"/>
+    <path d="M330 958h200v34a100 100 0 0 1-200 0Z" fill="#FBF8F3"/>
+    <path d="M530 972h34a34 34 0 0 1 0 68h-34" fill="none" stroke="#FBF8F3" stroke-width="16"/>
+    <ellipse cx="430" cy="962" rx="100" ry="18" fill="#7A4E2D"/>
+    <ellipse cx="430" cy="962" rx="74" ry="11" fill="#442A19"/>
+    <path d="M400 900c-18-34 18-48 0-82M452 900c-18-34 18-48 0-82" fill="none" stroke="#FBF8F3" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+  </g>
+
+  <!-- Cây -->
+  <g>
+    <path d="M1010 1030v-150" stroke="#3F5734" stroke-width="10"/>
+    <path d="M1010 930c-70-6-110-56-104-118 64-4 112 40 104 118ZM1012 900c60-16 86-66 64-124-58 10-86 60-64 124ZM1006 980c-58 10-100-22-108-76 52-14 98 12 108 76Z" fill="#55744A"/>
+    <path d="M950 1030h120l-14 90h-92Z" fill="#7A4E2D"/>
+  </g>
+
+  <!-- Sách nhỏ trên quầy -->
+  <g>
+    <rect x="120" y="990" width="150" height="20" rx="4" fill="#E3C9AC"/>
+    <rect x="130" y="968" width="128" height="22" rx="4" fill="#D0A87F"/>
+  </g>
+
+  <text x="600" y="1460" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#F1E4D4" opacity="0.55">Ảnh minh hoạ</text>
+</svg>
