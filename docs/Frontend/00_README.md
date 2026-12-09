@@ -10,6 +10,7 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 | `4.2_Layout.md` | 4.2 | Header dính, footer 4 tầng, drawer menu mobile, layout dùng chung + 40 check CDP | ✅ v1.0 |
 | `4.3_Trang_chu_Gioi_thieu.md` | 4.3 | Trang chủ + Giới thiệu hoàn chỉnh: hero, món từ API, giờ mở cửa 7 ngày, bản đồ lazy, SEO từng trang, 4 ảnh minh hoạ | ✅ v1.0 |
 | `4.4_Trang_Menu.md` | 4.4 | Trang Menu từ API: tabs nhóm, lọc tại chỗ, thẻ món, nhóm rỗng ẩn, ảnh lazy + placeholder, 41 check CDP | ✅ v1.0 |
+| `4.5_Trang_Lien_he.md` | 4.5 | Trang Liên hệ: bản đồ + giờ mở cửa, form react-hook-form + zod, lỗi tiếng Việt, honeypot, 55 check CDP | ✅ v1.0 |
 
 ## Trạng thái Phase 4
 
@@ -18,8 +19,8 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 4.2 Header, footer, layout responsive                   ✅ xong (40/40 check)
 4.3 Trang chủ + Giới thiệu (2 trang hoàn chỉnh)         ✅ xong (44/44 check)
 4.4 Trang Menu / Dịch vụ lấy dữ liệu từ API             ✅ xong (41/41 check)
-4.5 Trang Liên hệ: form + react-hook-form + zod         ⬜ tiếp theo
-4.6 Trang admin quản lý menu / dịch vụ                  ⬜
+4.5 Trang Liên hệ: form + react-hook-form + zod         ✅ xong (55/55 check)
+4.6 Trang admin quản lý menu / dịch vụ                  ⬜ tiếp theo
 4.7 Kiểm thử: đăng nhập, CRUD, form liên hệ              ⬜
 ```
 
