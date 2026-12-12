@@ -60,16 +60,18 @@ npm run dev:client # chỉ chạy web
 | `/gioi-thieu`  | Giới thiệu quán    | ✅ đầy đủ ở 4.3 (câu chuyện, không gian)   |
 | `/menu`        | Menu               | ✅ đầy đủ ở 4.4 (nhóm + món từ API)        |
 | `/lien-he`     | Liên hệ            | ✅ đầy đủ ở 4.5 (bản đồ, giờ, form)        |
-| `/admin/login` | Đăng nhập quản trị | Khung, form thật ở Phase 5                 |
+| `/admin/login` | Đăng nhập quản trị | ✅ đầy đủ ở 4.6 (JWT, khoá 5 lần)          |
+| `/admin`       | Tổng quan quản trị | ✅ 4.6: bắt buộc đăng nhập, hiện phiên     |
+| `/admin/*`     | Màn hình quản trị  | 🔒 4.6 chặn truy cập; nội dung CRUD ở 4.7  |
 | `*`            | 404                | Đã có                                      |
 
 Web dùng React Router 7, axios (bóc envelope `{ success, data }`, chuẩn hoá lỗi tiếng Việt) và Tailwind 4 theo design tokens trong `docs/Thiết kế/design-tokens.css`.
 
-Mọi trang công khai dùng chung `AppShell`: header dính (logo, menu ngang ở desktop, nút gọi + nút menu ở mobile), `<main>` và footer 4 tầng (địa chỉ, giờ mở cửa, SĐT/Zalo, link nhanh). Menu điện thoại mở dạng drawer từ phải, đóng bằng `Escape`/bấm nền/bấm link và tự đóng khi chuyển trang; `Tab` được giữ trong drawer, focus trả về nút mở khi đóng. `/admin/login` cố ý nằm ngoài layout công khai.
+Mọi trang công khai dùng chung `AppShell`: header dính (logo, menu ngang ở desktop, nút gọi + nút menu ở mobile), `<main>` và footer 4 tầng (địa chỉ, giờ mở cửa, SĐT/Zalo, link nhanh). Menu điện thoại mở dạng drawer từ phải, đóng bằng `Escape`/bấm nền/bấm link và tự đóng khi chuyển trang; `Tab` được giữ trong drawer, focus trả về nút mở khi đóng. `/admin/login` và khu `/admin` cố ý nằm ngoài layout công khai.
 
 Điều hướng khai báo một lần ở `Client/src/config/navigation.js`; thông tin quán (địa chỉ, SĐT, giờ mở cửa) ở `Client/src/config/site.js` — hiện là giá trị `[giả định]`, sẽ thay bằng API settings ở Phase 5.
 
-Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md`, `docs/Frontend/4.4_Trang_Menu.md` và `docs/Frontend/4.5_Trang_Lien_he.md`.
+Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `docs/Frontend/4.3_Trang_chu_Gioi_thieu.md`, `docs/Frontend/4.4_Trang_Menu.md`, `docs/Frontend/4.5_Trang_Lien_he.md` và `docs/Frontend/4.6_Dang_nhap_admin.md`.
 
 ### Nội dung trang chủ & Giới thiệu
 
@@ -93,6 +95,16 @@ Chi tiết: `docs/Frontend/4.1_Khung_React.md`, `docs/Frontend/4.2_Layout.md`, `
 - Form 4 trường kiểm tra bằng `react-hook-form` + `zod`: tên 2–50, SĐT 8–12 số, email không bắt buộc, nội dung 10–1000; lỗi tiếng Việt hiện sau khi rời ô hoặc bấm gửi.
 - Có honeypot chống bot; nút gửi khoá + spinner khi đang gửi; thành công thì thay form bằng khối “Đã gửi tin nhắn!” + nút **Gửi tin khác**.
 - Form gọi `POST /api/contact`. API lưu tin nhắn là **WBS 5.1** nên hiện tại trang báo “Hệ thống nhận tin chưa sẵn sàng.” kèm link gọi/Zalo; phần giả lập thành công, 400, 429 đã kiểm bằng Chrome thật (55 check).
+
+### Khu quản trị
+
+- `/admin/login` là form thật, gọi `POST /api/auth/login`; token JWT 7 ngày lưu ở `localStorage` (khoá `nhago.token`), không lưu mật khẩu, không đưa token lên URL.
+- Chưa đăng nhập mà mở `/admin` hoặc `/admin/...` thì bị chuyển về `/admin/login`; đăng nhập xong quay lại đúng đường dẫn đang định vào.
+- Mở lại web khi còn token: `AuthProvider` gọi `GET /api/auth/me` để xác nhận; token hỏng/hết hạn (`401`) thì tự xoá và về đăng nhập. Lỗi mạng thì hiện **Thử lại** chứ không đá ra ngoài oan.
+- Bất kỳ API nào trả `401` (token hết hạn/bị thu hồi sau khi đổi mật khẩu) đều tự đăng xuất trong tab hiện tại.
+- Sai mật khẩu 5 lần liên tiếp → server khoá tài khoản 15 phút, trang hiện nguyên văn thông báo kèm số phút còn lại.
+- Trang đăng nhập và khu quản trị có `robots: noindex, nofollow`, ngăn máy tìm kiếm lập chỉ mục.
+- `/admin` hiện là tổng quan (tài khoản, vai trò, lần đăng nhập, phiên) và nhắc các màn hình quản lý món/nhóm món thuộc **4.7**; mọi `/admin/*` đã được bảo vệ từ 4.6 nên người lạ không xem được khung quản trị.
 
 ## Dữ liệu mẫu (dev)
 
@@ -119,6 +131,7 @@ npm run create-admin -- --email admin@nhago.vn --name "Chủ quán"
 Script hỏi mật khẩu **2 lần** và không hiển thị ký tự; mật khẩu được băm bcrypt 12 vòng trước khi lưu (không lưu thô).
 
 - Thêm admin khác: chạy lại với email khác.
+- Đăng nhập tại <http://localhost:5173/admin/login> bằng email + mật khẩu vừa tạo. Khu `/admin` chưa có tài khoản nào thì không vào được (đúng thiết kế 4.6).
 - Không muốn nhập tay: đặt `ADMIN_PASSWORD` trong môi trường (dùng cho CI).
 - `--password` chỉ nên dùng khi thử nhanh — mật khẩu sẽ nằm trong lịch sử shell.
 - Xem đầy đủ: `npm run create-admin -- --help` hoặc `docs/Backend/3.6_Script_Admin.md`.
@@ -144,15 +157,17 @@ Trước mỗi commit, **husky + lint-staged** tự chạy ESLint/Prettier trên
 │   ├── public/
 │   │   └── images/         # ảnh minh hoạ SVG (thay bằng ảnh thật của khách)
 │   └── src/
-│       ├── components/     # AppShell, header/footer, MobileMenu, FeaturedItems,
+│       ├── auth/           # AuthProvider (phiên JWT), ProtectedRoute, auth-context
+│       ├── components/     # AppShell, header/footer, MobileMenu, AdminLayout, FeaturedItems,
 │       │                   # MenuBrowser, MenuItemCard, ContactForm, OpeningHoursTable,
-│       │                   # OpeningStatus, LocationMap, AmenityIcon, icons
+│       │                   # OpeningStatus, LocationMap, AmenityIcon, BrandLogo, icons
 │       ├── config/         # env.js, site.js (thông tin quán), navigation.js (menu)
-│       ├── hooks/          # usePageMeta.js (title + meta description theo trang)
-│       ├── pages/          # Home, About, Menu, Contact, AdminLogin, NotFound
-│       ├── services/       # http.js (axios), api.js (hàm gọi API)
-│       ├── utils/          # format.js (giá), openingHours.js (giờ mở cửa)
-│       ├── validation/     # contact.js (schema zod cho form liên hệ)
+│       ├── hooks/          # usePageMeta.js (title, meta description, robots theo trang)
+│       ├── pages/          # Home, About, Menu, Contact, AdminLogin, AdminHome,
+│       │                   # AdminNotFound, NotFound
+│       ├── services/       # http.js (axios, token, 401), api.js (hàm gọi API)
+│       ├── utils/          # format.js (giá, ngày giờ), openingHours.js (giờ mở cửa)
+│       ├── validation/     # contact.js, login.js (schema zod)
 │       ├── App.jsx         # router theo sitemap WBS 1.1
 │       ├── main.jsx        # nạp font + CSS
 │       └── index.css       # Tailwind 4 + @theme từ design tokens

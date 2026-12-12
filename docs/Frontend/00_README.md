@@ -11,6 +11,7 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 | `4.3_Trang_chu_Gioi_thieu.md` | 4.3 | Trang chủ + Giới thiệu hoàn chỉnh: hero, món từ API, giờ mở cửa 7 ngày, bản đồ lazy, SEO từng trang, 4 ảnh minh hoạ | ✅ v1.0 |
 | `4.4_Trang_Menu.md` | 4.4 | Trang Menu từ API: tabs nhóm, lọc tại chỗ, thẻ món, nhóm rỗng ẩn, ảnh lazy + placeholder, 41 check CDP | ✅ v1.0 |
 | `4.5_Trang_Lien_he.md` | 4.5 | Trang Liên hệ: bản đồ + giờ mở cửa, form react-hook-form + zod, lỗi tiếng Việt, honeypot, 55 check CDP | ✅ v1.0 |
+| `4.6_Dang_nhap_admin.md` | 4.6 | Đăng nhập quản trị + bảo vệ `/admin/*`: JWT thật, khôi phục phiên, 401 tự đăng xuất, khoá 5 lần, 60 check CDP | ✅ v1.0 |
 
 ## Trạng thái Phase 4
 
@@ -20,8 +21,8 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 4.3 Trang chủ + Giới thiệu (2 trang hoàn chỉnh)         ✅ xong (44/44 check)
 4.4 Trang Menu / Dịch vụ lấy dữ liệu từ API             ✅ xong (41/41 check)
 4.5 Trang Liên hệ: form + react-hook-form + zod         ✅ xong (55/55 check)
-4.6 Trang admin quản lý menu / dịch vụ                  ⬜ tiếp theo
-4.7 Kiểm thử: đăng nhập, CRUD, form liên hệ              ⬜
+4.6 Đăng nhập admin + bảo vệ route (JWT)              ✅ xong (60/60 check)
+4.7 Trang admin quản lý món / nhóm món (CRUD)           ⬜ tiếp theo
 ```
 
 ## Quy ước
@@ -31,6 +32,7 @@ Tài liệu giao diện web công khai. Mỗi tệp ứng với một việc tro
 - Nội dung dài (câu chuyện, tiện ích, giờ mở cửa) cũng nằm trong `config/site.js` để thay bằng `settings` sau này mà không sửa JSX.
 - Màu/font/khoảng cách lấy từ `@theme` trong `Client/src/index.css` (nguồn: `docs/Thiết kế/design-tokens.css`).
 - Gọi API qua `services/api.js`, không gọi `fetch`/`axios` trực tiếp trong component.
+- Khu quản trị (`/admin/*`, từ 4.6) đi qua `ProtectedRoute` + `AuthProvider`; thiếu token thì chuyển `/admin/login`, API nào trả `401` thì tự đăng xuất. Đăng nhập sai 5 lần bị khoá 15 phút (server quyết định).
 - Trang Menu lấy nhóm/món từ API (4.4); thêm/sửa món trong CSDL rồi tải lại là web đổi theo, không hard-code tên món/giá.
 - Ảnh trong `Client/public/images/` hiện là **ảnh minh hoạ SVG**; thay bằng ảnh thật cùng tên/tỉ lệ khi khách giao file. Món chưa có ảnh dùng ô placeholder có icon ly.
 - Dữ liệu menu mẫu nạp bằng `npm run seed:demo` (đọc `menu.csv` của khách); đây là công cụ dev, không dùng production.
