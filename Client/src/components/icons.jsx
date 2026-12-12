@@ -186,3 +186,31 @@ export function CakeIcon({ className }) {
     </Svg>
   );
 }
+
+export function EyeIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </Svg>
+  );
+}
+
+export function EyeOffIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M4 4l16 16" />
+      <path d="M9.9 6.4A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17 17 0 0 1-3.2 3.9M6.2 7.8A17.3 17.3 0 0 0 2.5 12s3.4 6 9.5 6a9.6 9.6 0 0 0 4-.9" />
+      <path d="M10.2 10.3a2.8 2.8 0 0 0 3.6 3.9" />
+    </Svg>
+  );
+}
+
+export function LogoutIcon({ className }) {
+  return (
+    <Svg className={className}>
+      <path d="M14.5 8V5.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h6.5a2 2 0 0 0 2-2V16" />
+      <path d="M10 12h10.5M17.5 8.5 21 12l-3.5 3.5" />
+    </Svg>
+  );
+}

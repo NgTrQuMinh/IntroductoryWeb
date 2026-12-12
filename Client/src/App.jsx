@@ -1,36 +1,74 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
+import { AuthProvider } from './auth/AuthProvider.jsx';
 import AppShell from './components/AppShell.jsx';
 import AboutPage from './pages/AboutPage.jsx';
-import AdminLoginPage from './pages/AdminLoginPage.jsx';
-import ContactPage from './pages/ContactPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import MenuPage from './pages/MenuPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
+// Trang Liên hệ mang theo react-hook-form + zod, chỉ tải khi khách thật sự mở form.
+const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
+
+// Khu quản trị tách khỏi gói tải ban đầu của khách xem web công khai.
+const ProtectedRoute = lazy(() => import('./auth/ProtectedRoute.jsx'));
+const AdminLayout = lazy(() => import('./components/AdminLayout.jsx'));
+const AdminHomePage = lazy(() => import('./pages/AdminHomePage.jsx'));
+const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage.jsx'));
+const AdminNotFoundPage = lazy(() => import('./pages/AdminNotFoundPage.jsx'));
+
+function RouteFallback() {
+  return (
+    <main
+      role="status"
+      aria-live="polite"
+      className="flex min-h-screen items-center justify-center gap-3 bg-canvas px-4 text-sm text-muted"
+    >
+      <span
+        aria-hidden="true"
+        className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600"
+      />
+      Đang tải…
+    </main>
+  );
+}
+
 /**
  * Sơ đồ route theo WBS 1.1 (sitemap):
- *   /            trang chủ
- *   /gioi-thieu  giới thiệu
- *   /menu        menu
- *   /lien-he     liên hệ
- *   /admin/login đăng nhập quản trị
- * Trang chủ và Giới thiệu đã hoàn thiện ở 4.3; Menu ở 4.4, Liên hệ ở 4.5.
+ *   /              trang chủ
+ *   /gioi-thieu    giới thiệu
+ *   /menu          menu
+ *   /lien-he       liên hệ
+ *   /admin/login   đăng nhập quản trị (công khai)
+ *   /admin/*       khu quản trị, bắt buộc đăng nhập (WBS 4.6)
+ * Trang chủ/Giới thiệu xong ở 4.3; Menu 4.4; Liên hệ 4.5; đăng nhập + bảo vệ route 4.6.
  */
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<HomePage />} />
-          <Route path="gioi-thieu" element={<AboutPage />} />
-          <Route path="menu" element={<MenuPage />} />
-          <Route path="lien-he" element={<ContactPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
+    <AuthProvider>
+      <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route index element={<HomePage />} />
+              <Route path="gioi-thieu" element={<AboutPage />} />
+              <Route path="menu" element={<MenuPage />} />
+              <Route path="lien-he" element={<ContactPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
 
-        <Route path="admin/login" element={<AdminLoginPage />} />
-      </Routes>
-    </BrowserRouter>
+            <Route path="admin/login" element={<AdminLoginPage />} />
+
+            <Route element={<ProtectedRoute />}>
+              <Route path="admin" element={<AdminLayout />}>
+                <Route index element={<AdminHomePage />} />
+                <Route path="*" element={<AdminNotFoundPage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

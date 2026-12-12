@@ -4,6 +4,9 @@ import { API_URL } from '../config/env.js';
 
 const TOKEN_KEY = 'nhago.token';
 
+/** Bắn ra khi token bị server từ chối (hết hạn/thu hồi) để AuthProvider đăng xuất. */
+export const AUTH_UNAUTHORIZED_EVENT = 'nhago:unauthorized';
+
 /**
  * Token đăng nhập admin được giữ trong localStorage để reload trang không mất phiên.
  * Đây là website giới thiệu công khai; khu admin chỉ có 1 tài khoản nên cách này đủ dùng.
@@ -57,6 +60,14 @@ http.interceptors.response.use(
     const status = error.response?.status ?? 0;
     const apiError = error.response?.data?.error;
     const timedOut = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
+
+    // Token hết hạn/bị thu hồi ở bất kỳ API nào -> xoá phiên. Bỏ qua lỗi 401 của chính
+    // request đăng nhập (sai mật khẩu là chuyện bình thường, không phải phiên hỏng).
+    const isLoginRequest = String(error.config?.url || '').includes('/auth/login');
+    if (status === 401 && !isLoginRequest) {
+      tokenStore.clear();
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    }
 
     let message = apiError?.message;
     if (!message) {
